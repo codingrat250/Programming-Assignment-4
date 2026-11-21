@@ -1,6 +1,7 @@
 import data
 import build_data
 import unittest
+import hw3
 
 
 # These two values are defined to support testing below. The
@@ -176,31 +177,84 @@ reduced_data = [
     ]
 
 class TestCases(unittest.TestCase):
-    pass
+    def test_population_total_empty(self):
+        self.assertEqual(hw3.population_total([]), 0)
+    def test_population_total_one(self):
+        self.assertEqual(hw3.population_total(reduced_data[:1]), 55395)
+    def test_population_total_two(self):
+        expected = reduced_data[0].population["2014 Population"] + reduced_data[1].population["2014 Population"]
+        self.assertEqual(hw3.population_total(reduced_data[:2]), expected)
+    def test_population_total_all(self):
+        expected = sum(county.population["2014 Population"] for county in reduced_data)
+        self.assertEqual(hw3.population_total(reduced_data), expected)
+    def test_population_total_duplicate(self):
+        self.assertEqual(hw3.population_total([reduced_data[0], reduced_data[0]]), 110790)
 
-    # Part 1
-    # test population_total
 
-    # Part 2
-    # test filter_by_state
+    #Pt2
+    def test_filter_by_state(self):
+        self.assertEqual(hw3.filter_by_state(reduced_data, "CA"), [reduced_data[2], reduced_data[3]])
+    def test_filter_by_state_empty(self):
+        self.assertEqual(hw3.filter_by_state([], "CA"), [])
+    def test_filter_by_state_invalid(self):
+        self.assertEqual(hw3.filter_by_state(reduced_data, "ZZ"), [])
+    def test_filter_by_state_first(self):
+        state = reduced_data[0].state
+        expected = [county for county in reduced_data if county.state == state]
+        self.assertEqual(hw3.filter_by_state(reduced_data, state), expected)
+    def test_filter_by_state_no_ca(self):
+        self.assertEqual(hw3.filter_by_state(reduced_data[:2], "CA"), [])
 
-    # Part 3
-    # test population_by_education
-    # test population_by_ethnicity
-    # test population_below_poverty_level
 
-    # Part 4
-    # test percent_by_education
-    # test percent_by_ethnicity
-    # test percent_below_poverty_level
+    #Pt3
+    def test_population_by_education(self):
+        self.assertAlmostEqual(hw3.population_by_education(reduced_data[:1], "Bachelor's Degree or Higher"), 11577.555, places=3)
+    def test_population_by_education_invalid(self):
+        self.assertEqual(hw3.population_by_education(reduced_data, "Invalid Key"), 0)
+    def test_population_by_ethnicity(self):
+        self.assertAlmostEqual(hw3.population_by_ethnicity(reduced_data[:1], "Asian Alone"), 609.345, places=3)
+    def test_population_by_ethnicity_invalid(self):
+        self.assertEqual(hw3.population_by_ethnicity(reduced_data, "Invalid Key"), 0)
+    def test_population_below_poverty_level(self):
+        self.assertAlmostEqual(hw3.population_below_poverty_level(reduced_data[:1]), 6702.795, places=3)
+    def test_population_below_poverty_level_empty(self):
+        self.assertEqual(hw3.population_below_poverty_level([]), 0)
 
-    # Part 5
-    # test education_greater_than
-    # test education_less_than
-    # test ethnicity_greater_than
-    # test ethnicity_less_than
-    # test below_poverty_level_greater_than
-    # test below_poverty_level_less_than
+
+    # Pt4
+    def test_percent_by_education(self):
+        self.assertAlmostEqual(hw3.percent_by_education(reduced_data[:1], "Bachelor's Degree or Higher"), 20.9, places=1)
+    def test_percent_by_education_invalid(self):
+        self.assertEqual(hw3.percent_by_education(reduced_data, "Invalid Key"), 0)
+    def test_percent_by_ethnicity(self):
+        self.assertAlmostEqual(hw3.percent_by_ethnicity(reduced_data[:1], "Asian Alone"), 1.1, places=1)
+    def test_percent_by_ethnicity_empty(self):
+        self.assertEqual(hw3.percent_by_ethnicity([], "Asian Alone"), 0)
+    def test_percent_below_poverty_level(self):
+        self.assertAlmostEqual(hw3.percent_below_poverty_level(reduced_data[:1]), 12.1, places=1)
+    def test_percent_below_poverty_level_empty(self):
+        self.assertEqual(hw3.percent_below_poverty_level([]), 0)
+
+
+    # Pt5 
+    def test_education_greater_than(self):
+        self.assertEqual(hw3.education_greater_than(reduced_data[:1], "Bachelor's Degree or Higher", 20), [reduced_data[0]])
+        self.assertEqual(hw3.education_greater_than(reduced_data[:1], "Bachelor's Degree or Higher", 20.9), [])
+    def test_education_less_than(self):
+        self.assertEqual(hw3.education_less_than(reduced_data[:1], "Bachelor's Degree or Higher", 30), [reduced_data[0]])
+        self.assertEqual(hw3.education_less_than(reduced_data[:1], "Bachelor's Degree or Higher", 20.9), [])
+    def test_ethnicity_greater_than(self):
+        self.assertEqual(hw3.ethnicity_greater_than(reduced_data[:1], "Asian Alone", 1), [reduced_data[0]])
+        self.assertEqual(hw3.ethnicity_greater_than(reduced_data[:1], "Asian Alone", 1.1), [])
+    def test_ethnicity_less_than(self):
+        self.assertEqual(hw3.ethnicity_less_than(reduced_data[:1], "Asian Alone", 2), [reduced_data[0]])
+        self.assertEqual(hw3.ethnicity_less_than(reduced_data[:1], "Asian Alone", 1.1), [])
+    def test_below_poverty_level_greater_than(self):
+        self.assertEqual(hw3.below_poverty_level_greater_than(reduced_data[:1], 10), [reduced_data[0]])
+        self.assertEqual(hw3.below_poverty_level_greater_than(reduced_data[:1], 12.1), [])
+    def test_below_poverty_level_less_than(self):
+        self.assertEqual(hw3.below_poverty_level_less_than(reduced_data[:1], 15), [reduced_data[0]])
+        self.assertEqual(hw3.below_poverty_level_less_than(reduced_data[:1], 12.1), [])
 
 
 
